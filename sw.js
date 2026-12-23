@@ -1,7 +1,7 @@
-const CACHE = "vigilante-livre-v1";
+const CACHE = "vigilante-livre-v2-voz-homem";
 const ASSETS = ["./", "index.html", "manifest.webmanifest",
   "assets/icon-192.png", "assets/icon-512.png", "assets/icon-maskable-512.png",
-  "assets/apple-touch-icon.png", "assets/favicon-32.png", "assets/avatar-vigilante.jpg"];
+  "assets/apple-touch-icon.png", "assets/favicon-32.png", "assets/voz/apresentador-homem-v2.mp3", "assets/avatar-vigilante.jpg"];
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting()));
 });
@@ -34,12 +34,12 @@ self.addEventListener("push", e => {
     renotify: true,
     requireInteraction: tipo === "sos",
     vibrate: tipo === "sos" ? [500,150,500,150,800] : [350,120,350],
-    data: { url: d.url || "./?v=1" }
+    data: { url: d.url || "./?v=2" }
   }));
 });
 self.addEventListener("notificationclick", e => {
   e.notification.close();
-  const url = (e.notification.data && e.notification.data.url) || "./?v=1";
+  const url = (e.notification.data && e.notification.data.url) || "./?v=2";
   e.waitUntil(clients.matchAll({ type: "window", includeUncontrolled: true }).then(list => {
     for (const c of list) if ("focus" in c) return c.focus();
     return clients.openWindow(url);
