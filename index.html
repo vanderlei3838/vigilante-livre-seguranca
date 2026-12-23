@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0b1220">
 <meta name="description" content="Vigilante Livre — Rádio da Segurança. Comunicação aberta para vigilantes e seguranças: canais por função e região, push-to-talk, alertas, ronda, ocorrência e SOS. Código aberto MIT.">
 <title>Vigilante Livre — Rádio da Segurança</title>
-<link rel="manifest" href="manifest.webmanifest?v=1">
+<link rel="manifest" href="manifest.webmanifest?v=2">
 <link rel="icon" href="assets/favicon-32.png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <style>
@@ -678,7 +678,7 @@ async function baixarApp(){
 }
 $("btnDownload").onclick=baixarApp;
 $("btnInstall").onclick=baixarApp;
-if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js?v=1").catch(()=>{});
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js?v=2").catch(()=>{});
 
 
 /* ===== servidor de tempo real (Supabase Realtime, plano gratuito) =====
@@ -800,7 +800,7 @@ async function showLocalNotification(titulo,corpo,tipo){
  if(!("Notification" in window)||Notification.permission!=="granted")return false;
  const opts={body:corpo,icon:"assets/icon-512.png",badge:"assets/icon-192.png",
   tag:"vigilante-"+tipo,renotify:true,requireInteraction:tipo==="sos",
-  vibrate:tipo==="sos"?[500,150,500,150,800]:[350,120,350],data:{url:"./?v=1"}};
+  vibrate:tipo==="sos"?[500,150,500,150,800]:[350,120,350],data:{url:"./?v=2"}};
  try{const reg=await navigator.serviceWorker.ready;await reg.showNotification(titulo,opts);return true}
  catch(e){try{new Notification(titulo,opts);return true}catch(e2){return false}}
 }
@@ -887,7 +887,7 @@ broadcast=function(c,event,payload){
 
 /* apresentador + efeitos + ocorrência */
 function confetti(){const cores=["#ffb020","#3b82f6","#19d3b4","#f4f7ff"];for(let i=0;i<42;i++){const d=document.createElement("div");d.className="confetti";d.style.left=Math.random()*100+"vw";d.style.background=cores[i%4];d.style.animationDelay=(Math.random()*.5)+"s";document.body.appendChild(d);setTimeout(()=>d.remove(),3200)}}
-$("btnOuvir").onclick=()=>{beep(880,.1);try{const u=new SpeechSynthesisUtterance("Vigilante Livre, o rádio aberto dos vigilantes e seguranças do Brasil. Escolha o canal, aperte para falar e bom plantão.");u.lang="pt-BR";u.rate=.95;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){toast("🛡️ Bom plantão, turma!")}};
+$("btnOuvir").onclick=()=>{beep(880,.1);const a=new Audio("assets/voz/apresentador-homem-v2.mp3");a.play().catch(()=>toast("Toque de novo para ouvir o apresentador"))};
 $("btnChrome").onclick=()=>{const u=location.href;location.href="intent://"+u.replace(/^https?:\/\//,"")+"#Intent;scheme=https;package=com.android.chrome;end"};
 let occs=store.get("occs",[]);
 function renderOccs(){$("occList").innerHTML=occs.length?occs.slice(0,10).map(o=>`<div class="alert"><span class="tag warn">${esc(o.tipo)}</span><div class="ttl" style="margin-top:7px">${esc(o.local||"Local não informado")}</div><div class="mut">${esc(o.relato)}<br>${new Date(o.ts).toLocaleString("pt-BR")} • por ${esc(o.who)}</div></div>`).join(""):`<p class="mut">Nenhuma ocorrência salva ainda.</p>`;
