@@ -1,0 +1,903 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b1220">
+<meta name="description" content="Vigilante Livre — Rádio da Segurança. Comunicação aberta para vigilantes e seguranças: canais por função e região, push-to-talk, alertas, ronda, ocorrência e SOS. Código aberto MIT.">
+<title>Vigilante Livre — Rádio da Segurança</title>
+<link rel="manifest" href="manifest.webmanifest?v=1">
+<link rel="icon" href="assets/favicon-32.png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{--bg:#0b1220;--card:#131e33;--card2:#182642;--line:#26365a;--txt:#f4f7ff;--mut:#9fb0d0;--amber:#ffb020;--amber2:#ff8a00;--teal:#19d3b4;--red:#ff4757;--green:#2ed573;--blue:#3b82f6}
+body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:radial-gradient(900px 500px at 80% -10%,#1d3a6e 0,transparent 60%),radial-gradient(700px 420px at -10% 20%,#3a2a08 0,transparent 55%),var(--bg);color:var(--txt);padding-bottom:86px}
+header{position:sticky;top:0;z-index:20;background:rgba(11,18,32,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);padding:12px 16px calc(10px + env(safe-area-inset-top,0px))}
+.top{display:flex;align-items:center;gap:12px;max-width:980px;margin:auto}
+.logo{width:52px;height:52px;border-radius:15px;background:linear-gradient(145deg,var(--amber),var(--amber2));display:grid;place-items:center;font-size:30px;box-shadow:0 8px 24px rgba(255,150,0,.35)}
+h1{font-size:21px;margin:0;letter-spacing:.2px}h1 span{color:var(--amber)}
+.sub{color:var(--mut);font-size:12.5px;margin-top:2px}
+.spacer{flex:1}
+.pill{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:6px 10px;font-size:12px;color:var(--mut)}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--green);box-shadow:0 0 10px var(--green)}
+.dot.off{background:var(--red);box-shadow:0 0 10px var(--red)}
+main{max-width:980px;margin:auto;padding:14px}
+.view{display:none}.view.on{display:block;animation:fade .25s}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1}}
+.card{background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:20px;padding:16px;margin:0 0 14px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.card h2{margin:0 0 6px;font-size:18px}.card h3{margin:0 0 8px;font-size:15px}
+.mut{color:var(--mut);font-size:13.5px;line-height:1.45}
+.btn{border:0;border-radius:14px;padding:13px 16px;font-weight:800;font-size:15px;cursor:pointer;background:linear-gradient(145deg,var(--amber),var(--amber2));color:#201300}
+.btn:active{transform:scale(.98)}
+.btn.ghost{background:var(--card2);color:var(--txt);border:1px solid var(--line)}
+.btn.teal{background:linear-gradient(145deg,#25e6c8,#0fbfa5);color:#03251f}
+.btn.red{background:linear-gradient(145deg,#ff5b6a,#e83245);color:#fff}
+.btn.small{padding:9px 12px;font-size:13px;border-radius:11px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.grid{display:grid;gap:10px}.g2{grid-template-columns:repeat(2,1fr)}.g3{grid-template-columns:repeat(3,1fr)}
+@media(max-width:560px){.g3{grid-template-columns:repeat(2,1fr)}h1{font-size:18px}}
+input,select,textarea{width:100%;background:#0d1730;border:1px solid var(--line);color:var(--txt);border-radius:13px;padding:13px;font-size:15px;outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--amber)}
+label{font-size:12.5px;color:var(--mut);font-weight:700;display:block;margin:0 0 5px}
+.field{margin-bottom:11px}
+.chan{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 10px;scrollbar-width:none}
+.chan::-webkit-scrollbar{display:none}
+.ch{flex:0 0 auto;border:1px solid var(--line);background:var(--card);color:var(--txt);border-radius:999px;padding:10px 14px;font-weight:800;cursor:pointer;font-size:13.5px}
+.ch.on{background:linear-gradient(145deg,var(--amber),var(--amber2));color:#201300;border-color:transparent}
+.ch small{display:block;font-weight:600;font-size:10.5px;opacity:.75}
+#msgs{display:flex;flex-direction:column;gap:9px;max-height:46vh;overflow-y:auto;padding:4px 2px}
+.msg{max-width:86%;background:#0d1730;border:1px solid var(--line);border-radius:16px 16px 16px 5px;padding:10px 12px}
+.msg.me{align-self:flex-end;background:linear-gradient(145deg,#3a2c07,#2a2105);border-color:#6b520f;border-radius:16px 16px 5px 16px}
+.msg .who{font-size:11.5px;color:var(--amber);font-weight:900}
+.msg .when{font-size:10.5px;color:var(--mut);float:right;margin-left:10px}
+.msg .body{margin-top:3px;line-height:1.4;font-size:14.5px;word-break:break-word}
+.msg audio{width:230px;max-width:100%;margin-top:6px;height:36px}
+.msg{position:relative}
+.delBtn{display:block;width:100%;margin-top:8px;border:2px solid #ff4757;background:#5a0f1a;color:#fff;border-radius:12px;padding:12px;font-size:16px;font-weight:900;cursor:pointer}
+.delBtn:active{transform:scale(.95)}
+.wave{display:flex;gap:3px;align-items:center;height:26px;margin-top:5px}
+.wave i{width:4px;border-radius:3px;background:var(--teal);animation:wv .7s infinite alternate}
+@keyframes wv{from{transform:scaleY(.35)}to{transform:scaleY(1)}}
+.pttWrap{text-align:center;padding:6px 0 2px}
+#ptt{width:158px;height:158px;border-radius:50%;border:6px solid #6b520f;background:radial-gradient(circle at 35% 30%,#ffd36b,var(--amber) 45%,var(--amber2));color:#201300;font-size:19px;font-weight:1000;cursor:pointer;box-shadow:0 14px 38px rgba(255,150,0,.35);touch-action:none;user-select:none;-webkit-user-select:none}
+#ptt.rec{background:radial-gradient(circle at 35% 30%,#ff8b96,var(--red) 55%,#c81e32);color:#fff;border-color:#7a1220;animation:pulse 1s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 18px rgba(255,71,87,.18)}}
+.quick{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}
+.q{border:1px solid var(--line);background:#0d1730;color:var(--txt);border-radius:15px;padding:11px;text-align:left;cursor:pointer}
+.q b{color:var(--amber);font-size:16px}.q span{display:block;color:var(--mut);font-size:12.5px;margin-top:2px;line-height:1.35}
+.tag{display:inline-block;padding:4px 9px;border-radius:999px;font-size:11.5px;font-weight:900;background:#0d1730;border:1px solid var(--line)}
+.tag.warn{color:#ffd36b;border-color:#6b520f}.tag.danger{color:#ff8b96;border-color:#7a1220}.tag.ok{color:#7bf0c0;border-color:#14532d}
+.alert{border:1px solid var(--line);background:#0d1730;border-radius:16px;padding:13px;margin-bottom:10px}
+.alert .ttl{font-weight:900;font-size:15.5px}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:30;background:rgba(11,18,32,.96);backdrop-filter:blur(12px);border-top:1px solid var(--line);padding:8px 8px calc(8px + env(safe-area-inset-bottom,0px))}
+nav .in{max-width:980px;margin:auto;display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+nav button{border:0;background:transparent;color:var(--mut);border-radius:14px;padding:8px 2px;font-size:11.5px;font-weight:800;cursor:pointer}
+nav button .ic{display:block;font-size:22px;margin-bottom:2px}
+nav button.on{background:var(--card2);color:var(--amber)}
+nav button.sosBtn{color:#ff8b96}nav button.sosBtn.on{background:#3a0d14;color:#ff8b96}
+.sosBig{width:190px;height:190px;border-radius:50%;border:8px solid #7a1220;background:radial-gradient(circle at 35% 30%,#ff8b96,var(--red) 55%,#c81e32);color:#fff;font-size:42px;font-weight:1000;cursor:pointer;box-shadow:0 16px 44px rgba(255,71,87,.4);touch-action:none;user-select:none}
+.sosBig.holding{animation:pulse .6s infinite}
+a{color:var(--amber);font-weight:700}
+.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%) translateY(20px);background:#0d1730;border:1px solid var(--amber);color:var(--txt);padding:12px 16px;border-radius:14px;font-weight:800;opacity:0;pointer-events:none;transition:.25s;z-index:50;max-width:92vw;text-align:center}
+.toast.show{opacity:1;transform:translateX(-50%)}
+.kpi{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;text-align:center}
+.kpi div{background:#0d1730;border:1px solid var(--line);border-radius:16px;padding:13px 6px}
+.kpi b{font-size:21px;color:var(--amber);display:block}.kpi span{font-size:11.5px;color:var(--mut)}
+.check{display:flex;gap:10px;align-items:center;background:#0d1730;border:1px solid var(--line);border-radius:13px;padding:12px;margin-bottom:8px;cursor:pointer}
+.check input{width:22px;height:22px;accent-color:var(--amber)}
+.timer{font-size:44px;font-weight:1000;text-align:center;color:var(--teal);font-variant-numeric:tabular-nums}
+#btnDownload{display:block;width:100%;border:0;border-radius:18px;padding:20px 16px;font-size:22px;font-weight:1000;cursor:pointer;background:linear-gradient(145deg,#35e07a,#12b76a);color:#04240f;box-shadow:0 14px 34px rgba(46,213,115,.35)}
+#btnDownload:active{transform:scale(.98)}
+#btnDownload.installed{background:linear-gradient(145deg,#25e6c8,#0fbfa5);color:#03251f}
+#installHelp{display:none;margin-top:12px;background:#0d1730;border:2px solid var(--amber);border-radius:16px;padding:14px;font-size:15px;line-height:1.55}
+#installHelp.show{display:block}
+
+/* patrocinador em destaque */
+.sponsor{position:relative;border:3px solid #ffb020;border-radius:20px;overflow:hidden;background:linear-gradient(180deg,#2a2105,#131e33);margin:12px 0 16px;box-shadow:0 16px 40px rgba(255,176,32,.28)}
+.sponsor img.hero{display:block;width:100%;height:190px;object-fit:cover}
+.sponsor .body{padding:15px}
+.sponsor .ribbon{position:absolute;top:12px;left:12px;background:linear-gradient(145deg,#ffd36b,#ff8a00);color:#201300;font-weight:1000;font-size:13px;padding:9px 13px;border-radius:999px;box-shadow:0 8px 22px rgba(0,0,0,.35)}
+.sponsor .seal{position:absolute;top:12px;right:12px;background:#201300;color:#ffd36b;border:2px solid #ffb020;font-weight:1000;font-size:13px;padding:8px 12px;border-radius:999px}
+.sponsor h3{font-size:23px;margin:0 0 4px;line-height:1.15}
+.sponsor .where{color:#ffd36b;font-weight:900;font-size:15px}
+.sponsor .serv{display:flex;flex-wrap:wrap;gap:7px;margin:12px 0}
+.sponsor .serv span{background:#0d1730;border:1px solid #6b520f;color:#f4f7ff;border-radius:999px;padding:7px 10px;font-size:13px;font-weight:800}
+.sponsor .acts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.sponsor .acts .btn{text-align:center;text-decoration:none;padding:16px 8px;font-size:16px}
+.sponsor .acts .whats{background:linear-gradient(145deg,#35e07a,#12b76a);color:#04240f}
+.sponsor .note{color:var(--mut);font-size:12.5px;margin-top:10px;line-height:1.4}
+@media(max-width:420px){.sponsor .acts{grid-template-columns:1fr}.sponsor img.hero{height:165px}}
+.logo img{width:100%;height:100%;object-fit:cover;border-radius:15px}
+.heroCard{display:flex;gap:14px;align-items:center;position:relative;overflow:hidden;border-color:#6b520f}
+.heroAvatar{width:118px;height:150px;object-fit:cover;border-radius:18px;border:3px solid var(--amber);box-shadow:0 0 28px rgba(255,176,32,.45);animation:breathe 3s ease-in-out infinite}
+@keyframes breathe{50%{transform:scale(1.025)}}
+.scan{position:absolute;inset:0;background:linear-gradient(105deg,transparent 35%,rgba(255,211,107,.22) 50%,transparent 65%);transform:translateX(-120%);animation:scan 4.5s ease-in-out infinite;pointer-events:none}
+@keyframes scan{55%,100%{transform:translateX(120%)}}
+.btn{position:relative;overflow:hidden}.btn:after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 40%,rgba(255,255,255,.35) 50%,transparent 60%);transform:translateX(-130%)}
+.btn:active:after{transform:translateX(130%);transition:.45s}
+.confetti{position:fixed;top:-12px;width:9px;height:14px;z-index:99;pointer-events:none;animation:fall 2.4s ease-in forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg);opacity:.15}}
+@media(max-width:520px){.heroCard{align-items:flex-start}.heroAvatar{width:92px;height:122px}}
+code{background:#0d1730;border:1px solid var(--line);padding:2px 7px;border-radius:7px;color:#ffd36b}
+</style>
+</head>
+<body>
+<header><div class="top">
+<div class="logo"><img src="assets/avatar-vigilante.jpg" alt="Vanderlei vigilante"></div>
+<div><h1>Vigilante <span>Livre</span></h1><div class="sub">🛡️ Rádio da Segurança • código aberto</div></div>
+<div class="spacer"></div>
+<span class="pill"><span class="dot off" id="netDot"></span><span id="netTxt">conectando…</span></span>
+</div></header>
+
+<main>
+<div class="card heroCard"><div class="scan"></div><img class="heroAvatar" src="assets/avatar-vigilante.jpg" alt="Vanderlei vigilante, apresentador"><div><h2>🛡️ Vigilante Livre</h2><p class="mut">Rádio aberto dos <b>vigilantes e seguranças do Brasil</b>: canais por função e região, botão de falar, alertas, ronda, ocorrência e SOS.</p><p class="mut"><b>Código aberto não é offline:</b> o código é livre pra ver e melhorar, mas falar com outro vigilante precisa de internet, igual WhatsApp. Sem sinal, ronda/checklist e diário continuam neste celular.</p><button class="btn" id="btnOuvir" style="width:100%">🔊 Ouvir o apresentador</button></div></div>
+<div class="card" id="downloadCard" style="border-color:#14532d">
+<button id="btnDownload">⬇️ Baixar o aplicativo</button>
+<p class="mut" style="margin:10px 2px 0;text-align:center">Grátis. Coloca o ícone do Vigilante Livre na tela inicial do seu celular pra abrir igual aplicativo. Não é da Play Store.</p>
+<div id="installHelp" role="status" class="show"><b>Pra instalar:</b><br>1️⃣ Se abriu dentro do WhatsApp, toca em <b>🌐 Abrir no Chrome para instalar</b>.<br>2️⃣ No Chrome, toca no botão verde <b>⬇️ Baixar o aplicativo</b>.<br>3️⃣ Se não abrir a janelinha, toca nos <b>três pontinhos ⋮</b> → <b>Instalar aplicativo</b> ou <b>Adicionar à tela inicial</b>.<br>Não é da Play Store. No iPhone: Compartilhar → Adicionar à Tela de Início.</div>
+<button class="btn teal" id="btnChrome" style="width:100%;margin-top:10px">🌐 Abrir no Chrome para instalar</button>
+</div>
+<!-- RÁDIO -->
+<section class="view on" id="v-radio">
+<div class="card">
+<h2>📻 Canais da segurança</h2>
+<p class="mut">Escolhe a função ou a região e fala com a turma <b>ao vivo</b>: quem estiver no mesmo canal recebe na hora, em outro celular. <span id="onlineTxt">Conectando no servidor…</span></p>
+<div class="chan" id="chanBar"></div>
+<div id="msgs"></div>
+<div class="row" style="margin-top:10px">
+<input id="txtMsg" placeholder="Escreve a mensagem pra turma do plantão…" style="flex:1;min-width:180px" maxlength="300">
+<button class="btn" id="sendTxt">Enviar ➤</button>
+</div>
+</div>
+
+<div class="card pttWrap">
+<h2>🎙️ Push-to-talk</h2>
+<p class="mut">Segura o botão, fala, e solta pra enviar o áudio no canal. O microfone só é pedido quando você aperta.</p>
+<button id="ptt">🎙️<br>SEGURA<br>E FALA</button>
+<div class="mut" id="pttStatus" style="margin-top:10px">Pronto pra transmitir</div>
+</div>
+
+<div class="card">
+<h2>⚡ Mensagens rápidas</h2>
+<p class="mut">Os códigos do rádio (código Q) traduzidos em português claro. Toca e já manda no canal.</p>
+<div class="quick" id="quickGrid"></div>
+</div>
+</section>
+
+<!-- ALERTAS -->
+<section class="view" id="v-alertas">
+<div class="card">
+<h2>⚠️ Alertas do posto e da região</h2>
+<p class="mut">Viu movimentação suspeita, portão aberto, iluminação apagada ou risco no posto? Avisa a turma. Não expõe dado sigiloso do cliente.</p>
+<div class="grid g2">
+<div class="field"><label>Tipo</label><select id="alTipo">
+<option>🚨 Movimentação suspeita</option><option>🚪 Portão / porta aberta</option><option>💡 Iluminação apagada</option>
+<option>📹 Câmera / alarme com falha</option><option>🌧️ Chuva / risco no local</option><option>👮 Polícia na região</option>
+<option>🏥 Apoio médico</option><option>🔦 Ronda reforçada</option><option>📋 Vaga / oportunidade</option><option>🎓 Curso / reciclagem</option>
+</select></div>
+<div class="field"><label>Local / bairro</label><input id="alRod" placeholder="Ex.: Jardim Paraíso, Avaré"></div>
+<div class="field"><label>Referência</label><input id="alKm" placeholder="Ex.: perto da portaria principal"></div>
+<div class="field"><label>Turno</label><select id="alSent"><option>Agora</option><option>Diurno</option><option>Noturno</option><option>Troca de turno</option></select></div>
+</div>
+<div class="field"><label>Detalhe</label><textarea id="alDet" rows="2" placeholder="Ex.: pessoa rondando o muro dos fundos, sem invadir"></textarea></div>
+<button class="btn" id="addAlert" style="width:100%">📣 Publicar alerta</button>
+</div>
+<div class="card">
+<h3>Alertas recentes</h3>
+<div class="chan" id="alertFilter"></div>
+<div id="alertList"></div>
+</div>
+</section>
+
+<!-- MAPA -->
+<section class="view" id="v-mapa">
+<div class="card">
+<h2>🗺️ Pontos de apoio</h2>
+<p class="mut">Delegacias, hospitais, UPA, bases e apoio perto do posto. Toca num ponto pra abrir a rota no mapa. Os pontos marcados <b>exemplo</b> são de demonstração — cadastra os teus de verdade aqui embaixo.</p>
+<div class="row">
+<button class="btn teal" id="btnGeo">📍 Onde eu estou</button>
+<a class="btn ghost" style="text-decoration:none" target="_blank" rel="noopener" href="https://www.google.com/maps/search/delegacia+perto+de+mim">👮 Delegacia perto</a>
+<a class="btn ghost" style="text-decoration:none" target="_blank" rel="noopener" href="https://www.google.com/maps/search/hospital+perto+de+mim">🏥 Hospital perto</a>
+</div>
+<p class="mut" id="geoTxt" style="margin-top:10px"></p>
+<div class="sponsor" id="sponsorExemplo">
+<img class="hero" src="assets/avatar-vigilante.jpg" alt="Vigilante Vanderlei, apresentador do Vigilante Livre">
+<div class="ribbon">⭐ PATROCINADOR — EXEMPLO</div>
+<div class="seal">🏆 Destaque</div>
+<div class="body">
+<h3>🎓 Escola Exemplo de Formação</h3>
+<div class="where">📍 Avaré/SP e região — exemplo</div>
+<div class="serv"><span>🎓 Formação</span><span>🔁 Reciclagem</span><span>👕 Uniformes</span><span>🔦 Equipamentos</span><span>📋 Vagas</span></div>
+<div class="acts">
+<a class="btn" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&amp;destination=Avar%C3%A9%20SP">🗺️ Traçar rota</a>
+<button class="btn whats" id="sponsorWhatsExemplo" type="button">💬 WhatsApp</button>
+</div>
+<p class="note">Assim fica o anúncio: o patrocinador aparece <b>primeiro</b>, acima dos pontos comuns. No anúncio de verdade entram o nome, a foto e o WhatsApp do negócio.</p>
+</div>
+</div>
+<div id="pointList" style="margin-top:8px"></div>
+</div>
+<div class="card">
+<h3>➕ Cadastrar ponto de apoio</h3>
+<div class="grid g2">
+<div class="field"><label>Nome</label><input id="ptNome" placeholder="Ex.: Delegacia / UPA / base"></div>
+<div class="field"><label>Tipo</label><select id="ptTipo"><option>👮 Delegacia</option><option>🏥 Hospital / UPA</option><option>🚒 Bombeiros</option><option>🛡️ Base / empresa</option><option>🎓 Escola de formação</option><option>👕 Uniformes / equipamentos</option></select></div>
+<div class="field"><label>Cidade / rodovia</label><input id="ptLocal" placeholder="Ex.: Avaré/SP"></div>
+<div class="field"><label>Observação</label><input id="ptObs" placeholder="Ex.: atendimento 24h"></div>
+</div>
+<button class="btn" id="addPoint" style="width:100%">Salvar ponto</button>
+</div>
+<div class="card" id="anuncieCard" style="border:2px solid #22c55e">
+<h2>💰 Anuncie aqui / Seja ponto de apoio patrocinado</h2>
+<p class="mut">Tem <b>escola de formação, reciclagem, uniformes, equipamentos ou empresa de segurança</b>? Seu negócio aparece <b>em destaque no mapa e nos pontos de apoio</b> do Vigilante Livre, direto no celular do vigilante e do segurança.</p>
+<p class="mut">✅ Nome e tipo do negócio em destaque &nbsp; ✅ Cidade e rota no mapa &nbsp; ✅ Vigilante acha você na hora que precisa</p>
+<a class="btn" style="display:block;text-decoration:none;text-align:center;background:#22c55e;color:#06240f;font-size:1.05rem;padding:16px" target="_blank" rel="noopener" href="https://wa.me/5514991079747?text=Quero%20anunciar%20meu%20neg%C3%B3cio%20no%20Vigilante%20Livre">💬 Quero anunciar — WhatsApp (14) 99107-9747</a>
+<p class="mut" style="margin-top:9px">Chama no WhatsApp que a gente conversa e combina do seu jeito. Sem compromisso.</p>
+</div>
+</section>
+
+<!-- SOS -->
+<section class="view" id="v-sos">
+<div class="card" style="text-align:center">
+<h2>🆘 SOS</h2>
+<p class="mut">Em emergência de verdade, liga primeiro pros números oficiais. O botão SOS monta o pedido de ajuda com a tua localização pra compartilhar no canal e no WhatsApp.</p>
+<button class="sosBig" id="sosBtn">SOS</button>
+<p class="mut" id="sosTxt" style="margin-top:12px">Segura o botão por 2 segundos pra disparar</p>
+<div class="grid g3" style="margin-top:14px">
+<a class="btn red" style="text-decoration:none;text-align:center" href="tel:190">👮 Polícia<br>190</a>
+<a class="btn red" style="text-decoration:none;text-align:center" href="tel:193">🚒 Bombeiros<br>193</a>
+<a class="btn red" style="text-decoration:none;text-align:center" href="tel:192">🚑 SAMU<br>192</a>
+</div>
+<div class="row" style="justify-content:center;margin-top:14px">
+<button class="btn ghost" id="sosShare">📤 Compartilhar pedido de ajuda</button>
+<a class="btn ghost" id="sosWhats" style="text-decoration:none" target="_blank" rel="noopener" href="#">💬 Mandar no WhatsApp</a>
+</div>
+</div>
+<div class="card">
+<h3>🔦 Ronda — checklist do posto</h3>
+<div id="checkList"></div>
+<button class="btn ghost small" id="resetCheck">Desmarcar tudo</button>
+</div>
+<div class="card"><h3>📋 Ocorrência do plantão</h3>
+<div class="grid g2"><div class="field"><label>Tipo</label><select id="ocTipo"><option>Movimentação suspeita</option><option>Portão/porta aberta</option><option>Alarme disparado</option><option>Dano / vandalismo</option><option>Apoio acionado</option><option>Outro</option></select></div>
+<div class="field"><label>Local</label><input id="ocLocal" placeholder="Ex.: portaria principal"></div></div>
+<div class="field"><label>Relato</label><textarea id="ocRelato" rows="3" placeholder="O que aconteceu, sem dado sigiloso do cliente"></textarea></div>
+<div class="row"><button class="btn" id="addOcc" style="flex:1">Salvar ocorrência</button><a class="btn ghost" id="occWhats" target="_blank" rel="noopener" style="text-decoration:none;flex:1;text-align:center" href="https://wa.me/?text=">💬 Enviar no WhatsApp</a></div>
+<div id="occList" style="margin-top:12px"></div></div>
+</section>
+
+<!-- PERFIL -->
+<section class="view" id="v-perfil">
+<div class="card">
+<h2>🛡️ Meu perfil</h2>
+<div class="grid g2">
+<div class="field"><label>Apelido no rádio</label><input id="pfApelido" placeholder="Ex.: Vanderlei"></div>
+<div class="field"><label>Função / posto</label><input id="pfTruck" placeholder="Ex.: Vigilante patrimonial — portaria"></div>
+<div class="field"><label>Cidade / turno</label><input id="pfRota" placeholder="Ex.: Avaré/SP — noturno"></div>
+<div class="field"><label>Canal favorito</label><select id="pfCanal"></select></div>
+</div>
+<button class="btn" id="saveProfile" style="width:100%">Salvar perfil</button>
+<p class="mut" style="margin-top:9px">Fica salvo só neste celular. Sem cadastro, sem senha.</p>
+</div>
+
+
+<div class="card" id="notifyCard">
+<h2>🔔 Alertas no celular</h2>
+<p class="mut">Ativa pra ser avisado mesmo com o aplicativo em segundo plano. Escolhe o que pode te acordar:</p>
+<div class="grid g2" id="notifyPrefs">
+<label class="field"><input type="radio" name="notifyPref" value="sos"> 🆘 Só SOS</label>
+<label class="field"><input type="radio" name="notifyPref" value="alertas"> ⚠️ SOS + alertas do posto</label>
+<label class="field"><input type="radio" name="notifyPref" value="mensagens"> 📻 SOS + alertas + mensagens do canal</label>
+<label class="field"><input type="radio" name="notifyPref" value="tudo"> 🔊 Tudo (inclui áudios do rádio)</label>
+</div>
+<button class="btn" id="btnNotify" style="width:100%;margin-top:10px">🔔 Ativar alertas</button>
+<div class="row" style="margin-top:10px">
+<button class="btn teal" id="btnTestSound" style="flex:1">🔊 Testar som do alerta</button>
+<button class="btn red" id="btnTestSos" style="flex:1">🆘 Testar som do SOS</button>
+</div>
+<button class="btn ghost small" id="btnNotifyOff" style="margin-top:10px">🔕 Desativar neste celular</button>
+<p class="mut" id="notifyStatus" style="margin-top:10px">Alertas ainda não ativados neste celular.</p><p class="mut">Honesto: com o app aberto ou em segundo plano o som toca. Com o app <b>totalmente fechado</b>, o push só liga depois de publicar a tabela/função do servidor (código aberto em <code>servidor/</code>). SOS não substitui 190, 193 e 192.</p>
+</div>
+
+<div class="card">
+<h2>🗑️ Apagar mensagens</h2>
+<p class="mut">Em TODA mensagem e áudio tem o botão grande 🗑️ Apagar embaixo. A sua apaga pra turma online; a dos outros apaga só no seu celular. Quem estiver offline pode continuar com a cópia salva no aparelho dele.</p>
+<div class="row" style="margin-top:10px">
+<button class="btn red" id="btnClearChan" style="flex:1">🗑️ Limpar histórico deste canal</button>
+<button class="btn ghost" id="btnClearAll" style="flex:1">Limpar todos os canais</button>
+</div>
+<p class="mut" id="clearStatus" style="margin-top:10px"></p>
+</div>
+
+<div class="card">
+<h2>📋 Diário de plantão</h2>
+<div class="kpi">
+<div><b id="kpiKm">0</b><span>registros</span></div>
+<div><b id="kpiFuel">0</b><span>ocorrências</span></div>
+<div><b id="kpiAlerts">0</b><span>alertas meus</span></div>
+</div>
+<div class="grid g2" style="margin-top:12px">
+<div class="field"><label>Horas de plantão</label><input id="diKm" type="number" inputmode="numeric" placeholder="Ex.: 12"></div>
+<div class="field"><label>Ocorrências no turno</label><input id="diLitros" type="number" inputmode="decimal" placeholder="Ex.: 1"></div>
+</div>
+<button class="btn ghost" id="addDiary" style="width:100%">Registrar</button>
+<div id="diaryList" style="margin-top:12px"></div>
+</div>
+
+<div class="card">
+<h2>😴 Descanso</h2>
+<p class="mut">Cronômetro de intervalo. Descansa sem abandonar o posto: combina a cobertura antes.</p>
+<div class="timer" id="restTimer">30:00</div>
+<div class="row" style="justify-content:center;margin-top:10px">
+<button class="btn small ghost" data-rest="15">15 min</button>
+<button class="btn small ghost" data-rest="30">30 min</button>
+<button class="btn small ghost" data-rest="60">1 hora</button>
+<button class="btn small teal" id="restGo">▶ Começar</button>
+</div>
+</div>
+
+<div class="card">
+<h2>💻 Código aberto</h2>
+<p class="mut">O Vigilante Livre é <b>software livre</b>, licença <b>MIT</b>: qualquer um pode ver, usar, copiar e melhorar o código, de graça, pra sempre.</p>
+<p class="mut">Código-fonte: <a href="https://github.com/vanderlei3838/vigilante-livre-seguranca" target="_blank" rel="noopener">github.com/vanderlei3838/vigilante-livre-seguranca</a></p>
+<p class="mut"><b>Servidor ligado ✅</b> As mensagens, áudios e alertas viajam em tempo real entre os celulares pelo Supabase Realtime (plano gratuito, sem cartão). Sendo honesto: <b>não tem histórico no servidor</b> — só recebe quem estiver online no canal na hora; o que você viu fica salvo no seu celular. Sem cadastro e sem senha: o apelido é livre, então confere quem tá falando. O código do servidor próprio (pra rodar independente) está na pasta <code>servidor/</code> do repositório.</p>
+<button class="btn" id="btnInstall" style="width:100%">📲 Instalar aplicativo</button>
+</div>
+</section>
+</main>
+
+<nav><div class="in">
+<button data-v="radio" class="on"><span class="ic">📻</span>Rádio</button>
+<button data-v="alertas"><span class="ic">⚠️</span>Alertas</button>
+<button data-v="mapa"><span class="ic">🗺️</span>Mapa</button>
+<button data-v="sos" class="sosBtn"><span class="ic">🆘</span>SOS</button>
+<button data-v="perfil"><span class="ic">🛡️</span>Perfil</button>
+</div></nav>
+<div class="toast" id="toast"></div>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const store={get(k,d){try{const v=localStorage.getItem("vl_"+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem("vl_"+k,JSON.stringify(v))}catch(e){}}};
+function toast(t){const el=$("toast");el.textContent=t;el.classList.add("show");clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove("show"),3200)}
+function esc(s){return String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function hora(ts){return new Date(ts).toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"})}
+function beep(f,d){try{const C=beep.c||(beep.c=new(window.AudioContext||window.webkitAudioContext)());const o=C.createOscillator(),g=C.createGain();o.frequency.value=f||880;o.type="sine";g.gain.setValueAtTime(.12,C.currentTime);g.gain.exponentialRampToValueAtTime(.001,C.currentTime+(d||.15));o.connect(g).connect(C.destination);o.start();o.stop(C.currentTime+(d||.15))}catch(e){}}
+
+/* navegação */
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{
+ document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("on",x===b));
+ document.querySelectorAll(".view").forEach(v=>v.classList.toggle("on",v.id==="v-"+b.dataset.v));
+ window.scrollTo({top:0});beep(660,.07);
+});
+
+/* online/offline */
+function net(){if(!navigator.onLine){$("netDot").classList.add("off");$("netTxt").textContent="offline — sem rádio, resto funciona"}}
+addEventListener("online",net);addEventListener("offline",net);net();
+
+/* perfil */
+let profile=store.get("profile",{apelido:"",truck:"",rota:"",canal:"geral"});
+function myName(){return profile.apelido||"Vigilante"}
+
+/* canais */
+const CHANNELS=[
+ ["geral","🇧🇷 Geral Brasil","todo mundo"],
+ ["patrimonial","🛡️ Vigilante Patrimonial","posto e ronda"],
+ ["seguranca","🦺 Segurança","eventos e apoio"],
+ ["escolta","🚐 Escolta","armada e transporte"],
+ ["portaria","🚪 Portaria","controle de acesso"],
+ ["avare","📍 SP / Avaré e região","interior paulista"],
+ ["sul","🧭 Sul","PR SC RS"],
+ ["sudeste","🧭 Sudeste","SP RJ MG ES"],
+ ["centro","🧭 Centro-Oeste","GO MT MS DF"],
+ ["nordeste","🧭 Nordeste","BA PE CE…"],
+ ["norte","🧭 Norte","PA AM RO…"],
+ ["socorro","🆘 Socorro","pedidos de ajuda"]
+];
+let canal=profile.canal||"geral";
+const seed={
+ geral:[["Vigilante Livre","Bem-vindo! Canal geral dos vigilantes e seguranças do Brasil 🛡️"]],
+ patrimonial:[["Vigilante Livre","Canal do vigilante patrimonial: ronda, posto e plantão. Sem dado sigiloso do cliente."]],
+ avare:[["Vanderlei","Canal de Avaré e região. Quem estiver de plantão por aqui, dá um alô! 📻"]],
+ socorro:[["Vigilante Livre","Canal de socorro: poste aqui se precisar de ajuda. Emergência grave: 190 / 193 / 192."]]
+};
+let msgs=store.get("msgs",null);
+if(!msgs){msgs={};for(const k in seed)msgs[k]=seed[k].map((m,i)=>({who:m[0],body:m[1],ts:Date.now()-(seed[k].length-i)*600000,me:false}));store.set("msgs",msgs)}
+function renderChans(){
+ $("chanBar").innerHTML=CHANNELS.map(c=>`<button class="ch ${c[0]===canal?"on":""}" data-ch="${c[0]}">${c[1]}<small>${c[2]}</small></button>`).join("");
+ document.querySelectorAll("[data-ch]").forEach(b=>b.onclick=()=>{canal=b.dataset.ch;renderChans();renderMsgs();beep(760,.07)});
+ $("pfCanal").innerHTML=CHANNELS.map(c=>`<option value="${c[0]}">${c[1]}</option>`).join("");
+ $("pfCanal").value=profile.canal||"geral";
+}
+function renderMsgs(){
+ const list=msgs[canal]||[];
+ list.forEach(m=>{if(!m.id)m.id=uid()});
+ $("msgs").innerHTML=list.length?list.map((m,i)=>`<div class="msg ${m.me?"me":""}" data-mid="${esc(m.id)}"><span class="who">${esc(m.who)}</span><span class="when">${hora(m.ts)}</span><div class="body">${esc(m.body||"")}</div>${m.audio?`<audio controls src="${m.audio}"></audio>`:""}<button class="delBtn" data-del="${i}">🗑️ Apagar</button></div>`).join(""):`<p class="mut">Nenhuma mensagem neste canal ainda. Manda o primeiro alô! 📻</p>`;
+ $("msgs").scrollTop=$("msgs").scrollHeight;
+ document.querySelectorAll("[data-del]").forEach(b=>b.onclick=e=>{e.stopPropagation();deleteAnyMsg(canal,+b.dataset.del)});
+}
+function deleteAnyMsg(c,idx){
+ const list=msgs[c]||[];const m=list[idx];if(!m)return;
+ const mine=!!m.me;
+ if(!confirm(mine?"Apagar esta sua mensagem/áudio pra todo mundo online no canal?":"Apagar esta mensagem só no seu celular?"))return;
+ msgs[c]=list.filter((x,i)=>i!==idx);saveMsgs();
+ if(mine&&m.id)broadcast(c,"msg-delete",{id:m.id,who:myName()});
+ if(c===canal)renderMsgs();
+ toast("🗑️ Apagado");
+}
+function deleteMyMsg(c,id){
+ if(!id)return;
+ const list=msgs[c]||[];const m=list.find(x=>x.id===id);
+ if(!m||!m.me)return;
+ if(!confirm(m.audio?"Apagar este áudio seu? Ele some aqui e no celular da turma online no canal.":"Apagar esta mensagem sua? Ela some aqui e no celular da turma online no canal."))return;
+ msgs[c]=list.filter(x=>x.id!==id);saveMsgs();
+ broadcast(c,"msg-delete",{id:id,who:myName()});
+ if(c===canal)renderMsgs();
+ toast("🗑️ Apagado");
+}
+function clearHistory(all){
+ const nome=all?"de TODOS os canais":"deste canal ("+canal.toUpperCase()+")";
+ if(!confirm("Limpar o histórico "+nome+" neste celular? As suas mensagens apagadas também somem pra turma online. As dos outros só somem aqui."))return;
+ const chans=all?Object.keys(msgs):[canal];
+ let mine=0;
+ chans.forEach(c=>{(msgs[c]||[]).forEach(m=>{if(m.me&&m.id){broadcast(c,"msg-delete",{id:m.id,who:myName()});mine++}});msgs[c]=[]});
+ saveMsgs();renderMsgs();
+ const el=$("clearStatus");if(el)el.textContent="Histórico limpo ✅ ("+mine+" mensagem(ns) sua(s) apagada(s) pra turma online)";
+ toast("🗑️ Histórico limpo");
+}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,8)}
+function saveMsgs(){try{store.set("msgs",msgs)}catch(e){for(const k in msgs)msgs[k]=msgs[k].filter(m=>!m.audio);try{store.set("msgs",msgs)}catch(e2){}}}
+function postMsg(body,audio){
+ if(audio&&audio.length>240000){toast("🎙️ Áudio longo demais pro rádio — fala em até 30 segundos");return}
+ const m={id:uid(),who:myName(),body:body,ts:Date.now(),me:true,audio:audio||null};
+ if(!msgs[canal])msgs[canal]=[];
+ msgs[canal].push(m);
+ broadcast(canal,"msg",{id:m.id,who:m.who,body:m.body,ts:m.ts,audio:m.audio});
+ if(msgs[canal].length>120)msgs[canal]=msgs[canal].slice(-120);
+ saveMsgs();
+ renderMsgs();
+}
+$("sendTxt").onclick=()=>{const v=$("txtMsg").value.trim();if(!v)return;$("txtMsg").value="";postMsg(v);beep(980,.09)};
+$("txtMsg").addEventListener("keydown",e=>{if(e.key==="Enter")$("sendTxt").click()});
+$("btnClearChan").onclick=()=>clearHistory(false);
+$("btnClearAll").onclick=()=>clearHistory(true);
+
+/* mensagens rápidas — código Q em português claro */
+const QUICK=[
+ ["✅ Posto tranquilo","Tudo tranquilo no posto"],["🔦 Iniciando ronda","Saindo pra ronda agora"],
+ ["✅ Ronda concluída","Ronda feita, sem alteração"],["⚠️ Atenção","Movimentação suspeita aqui"],
+ ["🚪 Portaria liberada","Acesso controlado e liberado"],["📋 Ocorrência registrada","Registrei no livro/app"],
+ ["🔁 Troca de turno","Passando o posto, tudo conferido"],["🆘 Preciso de apoio","Preciso de apoio no posto"],
+ ["📍 Minha localização","Vou mandar minha localização"],["🎙️ Na escuta","Estou escutando, pode falar"],
+ ["✔️ Entendido","Copiado, entendido"],["🙏 Obrigado","Valeu, parceiro! Bom plantão"]
+];
+$("quickGrid").innerHTML=QUICK.map((q,i)=>`<button class="q" data-q="${i}"><b>${q[0]}</b><span>${q[1]}</span></button>`).join("");
+document.querySelectorAll("[data-q]").forEach(b=>b.onclick=()=>{const q=QUICK[+b.dataset.q];postMsg(q[0]+" — "+q[1]);beep(880,.1);toast("Mandado no canal 📻")});
+
+/* push-to-talk */
+let rec=null,chunks=[],recStart=0,recStream=null;
+const ptt=$("ptt");
+async function pttStart(e){
+ e.preventDefault();if(rec)return;
+ try{
+  recStream=await navigator.mediaDevices.getUserMedia({audio:true});
+  chunks=[];try{rec=new MediaRecorder(recStream,{audioBitsPerSecond:24000})}catch(e){rec=new MediaRecorder(recStream)}
+  rec.ondataavailable=ev=>{if(ev.data.size)chunks.push(ev.data)};
+  rec.onstop=()=>{
+   const dur=Math.max(1,Math.round((Date.now()-recStart)/1000));
+   const blob=new Blob(chunks,{type:rec.mimeType||"audio/webm"});
+   const rd=new FileReader();
+   rd.onload=()=>{postMsg("🎙️ Áudio de "+dur+"s",rd.result);toast("Áudio mandado no canal 🎙️")};
+   rd.readAsDataURL(blob);
+   recStream.getTracks().forEach(t=>t.stop());rec=null;
+   ptt.classList.remove("rec");ptt.innerHTML="🎙️<br>SEGURA<br>E FALA";$("pttStatus").textContent="Pronto pra transmitir";
+  };
+  rec.start();recStart=Date.now();beep(1200,.12);setTimeout(()=>{if(rec&&rec.state!=="inactive"){toast("🎙️ 30 segundos — enviando");rec.stop()}},30000);
+  ptt.classList.add("rec");ptt.innerHTML="🔴<br>GRAVANDO…<br>SOLTA PRA ENVIAR";
+  $("pttStatus").innerHTML='Transmitindo <span class="wave" style="display:inline-flex;vertical-align:middle">'+Array.from({length:9},(_,i)=>`<i style="height:${10+((i*7)%16)}px;animation-delay:${i*.07}s"></i>`).join("")+"</span>";
+ }catch(err){
+  $("pttStatus").textContent="Microfone não liberado. Permite o microfone no navegador pra falar no rádio.";
+  toast("🎙️ Libera o microfone pra transmitir");
+ }
+}
+function pttEnd(e){e.preventDefault();if(rec&&rec.state!=="inactive"){beep(700,.1);rec.stop()}}
+ptt.addEventListener("pointerdown",pttStart);
+ptt.addEventListener("pointerup",pttEnd);
+ptt.addEventListener("pointerleave",pttEnd);
+ptt.addEventListener("pointercancel",pttEnd);
+ptt.addEventListener("contextmenu",e=>e.preventDefault());
+
+/* alertas */
+let alerts=store.get("alerts",null);
+if(!alerts){alerts=[
+ {tipo:"🎓 Curso / reciclagem",rod:"Avaré/SP",km:"exemplo",sent:"Agora",det:"Exemplo de demonstração: confira sempre a escola e a validade do curso",who:"Vigilante Livre",ts:Date.now()-3600000,conf:1,mine:false,done:false}
+];store.set("alerts",alerts)}
+let alertFilter="todos";
+const FILTERS=["todos","🚨 Movimentação suspeita","🚪 Portão / porta aberta","💡 Iluminação apagada","👮 Polícia na região","📋 Vaga / oportunidade","🎓 Curso / reciclagem"];
+function tagClass(t){return /suspeita|aberta/.test(t)?"danger":/Vaga|Curso|Polícia/.test(t)?"ok":"warn"}
+function renderAlerts(){
+ $("alertFilter").innerHTML=FILTERS.map(f=>`<button class="ch ${f===alertFilter?"on":""}" data-f="${esc(f)}">${f==="todos"?"Todos":f}</button>`).join("");
+ document.querySelectorAll("[data-f]").forEach(b=>b.onclick=()=>{alertFilter=b.dataset.f;renderAlerts()});
+ const list=alerts.filter(a=>alertFilter==="todos"||a.tipo===alertFilter);
+ $("alertList").innerHTML=list.length?list.map(a=>{
+  const i=alerts.indexOf(a);
+  return `<div class="alert" style="${a.done?"opacity:.5":""}">
+   <span class="tag ${tagClass(a.tipo)}">${esc(a.tipo)}</span> <span class="tag">${esc(a.rod||"rodovia?")} ${esc(a.km||"")}</span>
+   <div class="ttl" style="margin-top:7px">${esc(a.det||"Sem detalhe")}</div>
+   <div class="mut">${esc(a.sent)} • por ${esc(a.who)} às ${hora(a.ts)} • ✅ ${a.conf} confirmaram${a.done?" • encerrado":""}</div>
+   <div class="row" style="margin-top:9px">
+    <button class="btn small ghost" data-conf="${i}">✅ Ainda está assim</button>
+    ${a.mine&&!a.done?`<button class="btn small ghost" data-done="${i}">Encerrar meu alerta</button>`:""}
+   </div></div>`}).join(""):`<p class="mut">Nenhum alerta deste tipo. Posto tranquilo! 🛡️</p>`;
+ document.querySelectorAll("[data-conf]").forEach(b=>b.onclick=()=>{const a=alerts[+b.dataset.conf];a.conf++;store.set("alerts",alerts);renderAlerts();if(a.id)broadcast("geral","alerta-conf",{id:a.id});toast("Confirmado ✅")});
+ document.querySelectorAll("[data-done]").forEach(b=>b.onclick=()=>{alerts[+b.dataset.done].done=true;store.set("alerts",alerts);renderAlerts();renderKpis()});
+}
+$("addAlert").onclick=()=>{
+ const rod=$("alRod").value.trim();
+ if(!rod){toast("Coloca o local do alerta 📍");$("alRod").focus();return}
+ const novo={id:uid(),tipo:$("alTipo").value,rod:rod,km:$("alKm").value.trim(),sent:$("alSent").value,det:$("alDet").value.trim(),who:myName(),ts:Date.now(),conf:1,mine:true,done:false};
+ alerts.unshift(novo);broadcast("geral","alerta",novo);
+ store.set("alerts",alerts);$("alDet").value="";$("alKm").value="";
+ renderAlerts();renderKpis();beep(1040,.12);toast("Alerta publicado 📣");
+};
+
+/* pontos de apoio */
+let points=store.get("points",null);
+if(!points){points=[
+ {nome:"Ponto de apoio — Avaré/SP",tipo:"👮 Delegacia",local:"Avaré/SP",obs:"Exemplo de demonstração — cadastre o real",ex:true},
+ {nome:"Ponto de apoio médico — Avaré/SP",tipo:"🏥 Hospital / UPA",local:"Avaré/SP",obs:"Exemplo de demonstração — cadastre o real",ex:true}
+];store.set("points",points)}
+function renderPoints(){
+ $("pointList").innerHTML=points.map(p=>`<div class="alert">
+  <span class="tag ok">${esc(p.tipo)}</span>${p.ex?' <span class="tag warn">exemplo</span>':""}
+  <div class="ttl" style="margin-top:7px">${esc(p.nome)}</div>
+  <div class="mut">${esc(p.local)}${p.obs?" • "+esc(p.obs):""}</div>
+  <div class="row" style="margin-top:9px"><a class="btn small ghost" style="text-decoration:none" target="_blank" rel="noopener" href="https://www.google.com/maps/search/${encodeURIComponent(p.nome+" "+p.local)}">🗺️ Abrir no mapa</a></div>
+ </div>`).join("");
+}
+$("sponsorWhatsExemplo").onclick=()=>toast("Exemplo — aqui entra o WhatsApp do patrocinador 💬");
+$("addPoint").onclick=()=>{
+ const nome=$("ptNome").value.trim();if(!nome){toast("Coloca o nome do ponto");return}
+ points.unshift({nome:nome,tipo:$("ptTipo").value,local:$("ptLocal").value.trim(),obs:$("ptObs").value.trim(),ex:false});
+ store.set("points",points);$("ptNome").value="";$("ptLocal").value="";$("ptObs").value="";
+ renderPoints();toast("Ponto salvo 🗺️");
+};
+let myPos=null;
+$("btnGeo").onclick=()=>{
+ $("geoTxt").textContent="Buscando tua localização…";
+ navigator.geolocation.getCurrentPosition(p=>{
+  myPos={lat:p.coords.latitude,lng:p.coords.longitude};
+  $("geoTxt").innerHTML=`📍 Você está em <b>${myPos.lat.toFixed(5)}, ${myPos.lng.toFixed(5)}</b> — <a target="_blank" rel="noopener" href="https://www.google.com/maps?q=${myPos.lat},${myPos.lng}">abrir no mapa</a>`;
+  updateSos();
+ },()=>{$("geoTxt").textContent="Localização não liberada. Sem problema: os pontos continuam aqui embaixo."},{timeout:10000});
+};
+
+/* SOS */
+function sosText(){
+ const loc=myPos?` Minha localização: https://www.google.com/maps?q=${myPos.lat},${myPos.lng}`:"";
+ return `🆘 SOS — sou ${myName()}${profile.truck?", "+profile.truck:""}${profile.rota?", rota "+profile.rota:""}. Preciso de ajuda no posto.${loc}`;
+}
+function updateSos(){$("sosWhats").href="https://wa.me/?text="+encodeURIComponent(sosText())}
+let sosTimer=null;
+const sosBtn=$("sosBtn");
+sosBtn.addEventListener("pointerdown",e=>{e.preventDefault();sosBtn.classList.add("holding");$("sosTxt").textContent="Segurando… não solta!";
+ sosTimer=setTimeout(()=>{
+  canal="socorro";renderChans();postMsg(sosText());renderMsgs();
+  const sosA={id:uid(),tipo:"🚨 Movimentação suspeita",rod:profile.rota||"SOS",km:"",sent:"Agora",det:"🆘 Pedido de ajuda de "+myName(),who:myName(),ts:Date.now(),conf:1,mine:true,done:false};
+  alerts.unshift(sosA);broadcast("geral","alerta",sosA);
+  store.set("alerts",alerts);renderAlerts();renderKpis();
+  if(navigator.vibrate)navigator.vibrate([200,100,200]);
+  beep(1400,.3);$("sosTxt").textContent="🆘 SOS publicado no canal Socorro e nos Alertas. Agora compartilha no WhatsApp aqui embaixo.";
+  updateSos();toast("🆘 SOS disparado");
+ },2000)});
+["pointerup","pointerleave","pointercancel"].forEach(ev=>sosBtn.addEventListener(ev,()=>{clearTimeout(sosTimer);sosBtn.classList.remove("holding");
+ if($("sosTxt").textContent.startsWith("Segurando"))$("sosTxt").textContent="Segura o botão por 2 segundos pra disparar"}));
+$("sosShare").onclick=async()=>{
+ updateSos();
+ if(navigator.share){try{await navigator.share({title:"SOS Vigilante Livre",text:sosText()})}catch(e){}}
+ else{try{await navigator.clipboard.writeText(sosText());toast("Pedido copiado — cola onde quiser 📋")}catch(e){toast(sosText())}}
+};
+
+/* checklist */
+const CHECKS=["Portaria e portões conferidos","Muros, grades e fundos vistoriados","Iluminação do perímetro funcionando","Câmeras e alarme testados","Chaves e crachás conferidos","Livro de ocorrência atualizado","Lanterna, rádio e celular carregados"];
+let checks=store.get("checks",CHECKS.map(()=>false));
+function renderChecks(){
+ $("checkList").innerHTML=CHECKS.map((c,i)=>`<label class="check"><input type="checkbox" data-ck="${i}" ${checks[i]?"checked":""}><span>${c}</span></label>`).join("");
+ document.querySelectorAll("[data-ck]").forEach(x=>x.onchange=()=>{checks[+x.dataset.ck]=x.checked;store.set("checks",checks);
+  if(checks.every(Boolean)){toast("✅ Ronda concluída! 🛡️");confetti()}});
+}
+$("resetCheck").onclick=()=>{checks=CHECKS.map(()=>false);store.set("checks",checks);renderChecks()};
+
+/* perfil + diário */
+$("pfApelido").value=profile.apelido;$("pfTruck").value=profile.truck;$("pfRota").value=profile.rota;
+$("saveProfile").onclick=()=>{
+ profile={apelido:$("pfApelido").value.trim(),truck:$("pfTruck").value.trim(),rota:$("pfRota").value.trim(),canal:$("pfCanal").value};
+ store.set("profile",profile);canal=profile.canal;renderChans();renderMsgs();updateSos();
+ toast("Perfil salvo, "+myName()+" 🛡️");
+};
+let diary=store.get("diary",[]);
+function renderKpis(){
+  $("kpiKm").textContent=diary.length;
+ $("kpiFuel").textContent=diary.filter(d=>d.litros).length;
+ $("kpiAlerts").textContent=alerts.filter(a=>a.mine).length;
+ $("diaryList").innerHTML=diary.slice(0,8).map(d=>`<div class="alert"><div class="mut">${new Date(d.ts).toLocaleDateString("pt-BR")} ${hora(d.ts)}${d.km?" • "+d.km+"h de plantão":""}${d.litros?" • 📋 "+d.litros+" ocorrência(s)":""}</div></div>`).join("")||`<p class="mut">Nenhum registro ainda.</p>`;
+}
+$("addDiary").onclick=()=>{
+ const km=parseFloat($("diKm").value)||0,litros=parseFloat($("diLitros").value)||0;
+ if(!km&&!litros){toast("Coloca as horas ou as ocorrências");return}
+ diary.unshift({km:km,litros:litros,ts:Date.now()});store.set("diary",diary);
+ $("diKm").value="";$("diLitros").value="";renderKpis();toast("Plantão registrado 📋");
+};
+
+/* descanso */
+let restSec=1800,restInt=null;
+function showRest(){$("restTimer").textContent=String(Math.floor(restSec/60)).padStart(2,"0")+":"+String(restSec%60).padStart(2,"0")}
+document.querySelectorAll("[data-rest]").forEach(b=>b.onclick=()=>{restSec=+b.dataset.rest*60;clearInterval(restInt);restInt=null;$("restGo").textContent="▶ Começar";showRest()});
+$("restGo").onclick=()=>{
+ if(restInt){clearInterval(restInt);restInt=null;$("restGo").textContent="▶ Continuar";return}
+ $("restGo").textContent="⏸ Pausar";
+ restInt=setInterval(()=>{restSec--;showRest();
+  if(restSec<=0){clearInterval(restInt);restInt=null;$("restGo").textContent="▶ Começar";beep(1200,.4);setTimeout(()=>beep(1200,.4),500);
+   if(navigator.vibrate)navigator.vibrate([300,150,300]);toast("😴 Intervalo completo. Bom plantão!")}},1000);
+};
+showRest();
+
+/* baixar/instalar + offline */
+let installEvt=null;
+function appInstalled(){return matchMedia("(display-mode: standalone)").matches||navigator.standalone===true}
+function markInstalled(){
+ const b=$("btnDownload");if(b){b.textContent="✅ Aplicativo instalado";b.classList.add("installed")}
+ const i=$("btnInstall");if(i)i.textContent="✅ Aplicativo instalado";
+ const h=$("installHelp");if(h)h.classList.remove("show");
+}
+if(appInstalled())markInstalled();
+addEventListener("beforeinstallprompt",e=>{e.preventDefault();installEvt=e});
+addEventListener("appinstalled",()=>{installEvt=null;markInstalled();toast("✅ Vigilante Livre instalado na tela inicial!")});
+function showInstallHelp(){
+ const h=$("installHelp");if(!h)return;
+ const ua=navigator.userAgent||"";
+ let txt;
+ if(/iPhone|iPad|iPod/i.test(ua)){
+  txt="<b>Pra baixar no iPhone:</b><br>1️⃣ Toca no botão <b>Compartilhar</b> (quadrado com seta pra cima), embaixo da tela.<br>2️⃣ Toca em <b>“Adicionar à Tela de Início”</b>.<br>3️⃣ Toca em <b>Adicionar</b>. Pronto: o ícone aparece na tela inicial ✅";
+ }else{
+  txt="<b>Pra baixar agora:</b><br>1️⃣ Toca nos <b>três pontinhos ⋮</b> no canto de cima do navegador.<br>2️⃣ Toca em <b>“Instalar aplicativo”</b> (ou <b>“Adicionar à tela inicial”</b>).<br>3️⃣ Confirma em <b>Instalar</b>. Pronto: o ícone aparece na tela inicial ✅<br><br>Se você abriu pelo WhatsApp ou Facebook e não aparece essa opção, toca nos três pontinhos ⋮ e escolhe <b>“Abrir no Chrome”</b> primeiro, depois repete aqui.";
+ }
+ h.innerHTML=txt;h.classList.add("show");
+ h.scrollIntoView({behavior:"smooth",block:"center"});
+}
+async function baixarApp(){
+ if(appInstalled()){markInstalled();toast("✅ Aplicativo já instalado neste celular");return}
+ if(installEvt){
+  const ev=installEvt;installEvt=null;
+  try{ev.prompt();const r=await ev.userChoice;
+   if(r&&r.outcome==="accepted"){markInstalled();return}
+  }catch(e){}
+  showInstallHelp();return;
+ }
+ showInstallHelp();
+}
+$("btnDownload").onclick=baixarApp;
+$("btnInstall").onclick=baixarApp;
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js?v=1").catch(()=>{});
+
+
+/* ===== servidor de tempo real (Supabase Realtime, plano gratuito) =====
+   Broadcast por canal: mensagem/áudio/alerta chega na hora em quem
+   estiver online no mesmo canal. Sem histórico no servidor. */
+const SB_URL="https://xywctcphvuytgbcrgrlb.supabase.co", SB_KEY="sb_publishable_V661I0EwzQBClYjP2W0hFw_ajPCGdop";
+let ws=null,wsRef=0,wsRetry=0,wsJoined={},presenceCount={};
+const myPresenceKey=uid();
+function setServer(on,txt){$("netDot").classList.toggle("off",!on);$("netTxt").textContent=txt}
+function topic(c){return "realtime:vigilante-livre:"+c}
+function broadcast(c,event,payload){
+ if(!ws||ws.readyState!==1)return false;
+ wsRef++;
+ ws.send(JSON.stringify({topic:topic(c),event:"broadcast",payload:{type:"broadcast",event:event,payload:payload},ref:String(wsRef)}));
+ return true;
+}
+function connectServer(){
+ try{ws=new WebSocket(SB_URL.replace("https://","wss://")+"/realtime/v1/websocket?apikey="+SB_KEY+"&vsn=1.0.0")}
+ catch(e){setServer(false,"sem servidor");return}
+ ws.onopen=()=>{
+  wsRetry=0;wsJoined={};
+  CHANNELS.forEach(([c])=>{
+   wsRef++;
+   ws.send(JSON.stringify({topic:topic(c),event:"phx_join",
+    payload:{access_token:SB_KEY,config:{broadcast:{self:false,ack:false},presence:{key:myPresenceKey},private:false}},
+    ref:String(wsRef),join_ref:String(wsRef)}));
+  });
+  clearInterval(connectServer._hb);
+  connectServer._hb=setInterval(()=>{if(ws&&ws.readyState===1){wsRef++;ws.send(JSON.stringify({topic:"phoenix",event:"heartbeat",payload:{},ref:String(wsRef)}))}},25000);
+ };
+ ws.onmessage=ev=>{
+  let m;try{m=JSON.parse(ev.data)}catch(e){return}
+  const c=(m.topic||"").replace("realtime:vigilante-livre:","");
+  if(m.event==="phx_reply"&&m.payload&&m.payload.status==="ok"){
+   if(!wsJoined[c]){wsJoined[c]=true;
+    wsRef++;ws.send(JSON.stringify({topic:topic(c),event:"presence",payload:{type:"presence",event:"track",payload:{apelido:myName(),canal:c}},ref:String(wsRef)}));
+    if(c===canal)setServer(true,"servidor ligado 📻");
+   }
+   return;
+  }
+  if(m.event==="presence_state"||m.event==="presence_diff"){
+   if(m.event==="presence_state")presenceCount[c]=Object.keys(m.payload||{}).length;
+   else{presenceCount[c]=Math.max(0,(presenceCount[c]||0)+Object.keys((m.payload||{}).joins||{}).length-Object.keys((m.payload||{}).leaves||{}).length)}
+   updateOnline();return;
+  }
+  if(m.event!=="broadcast"||!m.payload)return;
+  const evName=m.payload.event,p=m.payload.payload||{};
+  if(evName==="msg"){
+   if(!msgs[c])msgs[c]=[];
+   if(p.id&&msgs[c].some(x=>x.id===p.id))return;
+   msgs[c].push({id:p.id,who:String(p.who||"Vigilante").slice(0,40),body:String(p.body||"").slice(0,500),ts:p.ts||Date.now(),me:false,audio:(typeof p.audio==="string"&&p.audio.startsWith("data:audio"))?p.audio:null});
+   if(msgs[c].length>120)msgs[c]=msgs[c].slice(-120);
+   saveMsgs();
+   if(c===canal){renderMsgs()}else toast("📻 "+(p.who||"Alguém")+" falou no canal "+c.toUpperCase()); notifyIncoming(c==="socorro"||String(p.body||"").startsWith("🆘")?"sos":(p.audio?"audio":"mensagem"),c==="socorro"?"🆘 Pedido de ajuda — Vigilante Livre":"📻 "+(p.who||"Vigilante")+" no canal "+c.toUpperCase(),String(p.body||"Nova mensagem no rádio").slice(0,180));
+   if(c==="socorro")toast("🆘 Pedido de ajuda no canal Socorro!")
+  }
+  if(evName==="msg-delete"){
+   if(p.id&&msgs[c]){const antes=msgs[c].length;msgs[c]=msgs[c].filter(x=>x.id!==p.id);if(msgs[c].length!==antes){saveMsgs();if(c===canal)renderMsgs()}}
+  }
+  if(evName==="alerta"){
+   if(p.id&&alerts.some(x=>x.id===p.id))return;
+   alerts.unshift({id:p.id,tipo:String(p.tipo||"⚠️ Alerta").slice(0,40),rod:String(p.rod||"").slice(0,30),km:String(p.km||"").slice(0,60),sent:String(p.sent||"").slice(0,40),det:String(p.det||"").slice(0,200),who:String(p.who||"Vigilante").slice(0,40),ts:p.ts||Date.now(),conf:1,mine:false,done:false});
+   store.set("alerts",alerts);renderAlerts();renderKpis();notifyIncoming(String(p.det||"").includes("🆘")?"sos":"alerta",String(p.det||"").includes("🆘")?"🆘 SOS — Vigilante Livre":"⚠️ Alerta do posto",(p.tipo||"Alerta")+" "+(p.rod||"")+" "+(p.km||"")+" — "+(p.det||""));
+   toast("⚠️ Alerta novo: "+(p.tipo||"")+" "+(p.rod||""));
+  }
+  if(evName==="alerta-conf"){
+   const a=alerts.find(x=>x.id===p.id);
+   if(a){a.conf++;store.set("alerts",alerts);renderAlerts()}
+  }
+ };
+ ws.onclose=()=>{
+  clearInterval(connectServer._hb);
+  setServer(false,"reconectando…");
+  wsRetry=Math.min(wsRetry+1,6);
+  setTimeout(connectServer,2000*wsRetry);
+ };
+ ws.onerror=()=>{try{ws.close()}catch(e){}};
+}
+function updateOnline(){
+ const n=presenceCount[canal];
+ const el=$("onlineTxt");if(!el)return;
+ el.textContent=(typeof n==="number")?("🟢 "+n+(n===1?" vigilante/segurança online neste canal (você).":" vigilantes/seguranças online neste canal.")):"Conectando no servidor…";
+}
+const _renderChans=renderChans;
+renderChans=function(){_renderChans();updateOnline()};
+
+/* ===== alertas / Web Push (v3) =====
+   Som local + notificação com app aberto/em segundo plano.
+   Assinatura Web Push (mesma chave VAPID pública do Vanderlei Mobilidade)
+   é guardada no celular e enviada à tabela vigilante_push_subscriptions
+   quando ela existir no Supabase (SQL em servidor/push.sql). O envio com
+   app fechado é feito pela função servidor/vigilante-push.ts publicada como
+   Edge Function "vigilante-push"; sem ela, vale o aviso local/realtime. */
+const VAPID_PUBLIC="BHOJ8_AqMvF3CQg3iIgjwxICTm7tI2zXGxDUNWJ3lvo2SJYNzhi45X5tGtUsMtr1R3ACv7543OnXDm_cFISb0eU";
+let notifyPref=store.get("notifyPref","alertas");
+function prefAllows(tipo){
+ if(tipo==="sos")return true;
+ if(notifyPref==="sos")return false;
+ if(tipo==="alerta")return true;
+ if(notifyPref==="alertas")return false;
+ if(tipo==="mensagem")return true;
+ return notifyPref==="tudo"; /* audio */
+}
+function audioCtx(){const C=beep.c||(beep.c=new(window.AudioContext||window.webkitAudioContext)());if(C.state==="suspended")C.resume();return C}
+function radioBeep(t0){try{const C=audioCtx(),o=C.createOscillator(),g=C.createGain();o.type="sine";o.frequency.value=1320;g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(.22,t0+.015);g.gain.exponentialRampToValueAtTime(.001,t0+.16);o.connect(g).connect(C.destination);o.start(t0);o.stop(t0+.18)}catch(e){}}
+function truckHorn(t0,dur,vol){try{const C=audioCtx(),g=C.createGain(),f=C.createBiquadFilter();f.type="lowpass";f.frequency.value=1400;g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(vol||.34,t0+.04);g.gain.setValueAtTime(vol||.34,t0+dur-.07);g.gain.linearRampToValueAtTime(0,t0+dur);f.connect(g).connect(C.destination);
+ [370,466].forEach(fr=>{const o=C.createOscillator();o.type="sawtooth";o.frequency.value=fr;o.connect(f);o.start(t0);o.stop(t0+dur+.02)});}catch(e){}}
+function playAlertSound(tipo){
+ try{const C=audioCtx(),t=C.currentTime+.02;
+ if(tipo==="sos"){radioBeep(t);truckHorn(t+.2,.55,.42);truckHorn(t+.9,.55,.42);truckHorn(t+1.6,.85,.46);radioBeep(t+2.55);
+  if(navigator.vibrate)navigator.vibrate([500,150,500,150,800]);}
+ else if(tipo==="alerta"){radioBeep(t);truckHorn(t+.2,.5,.36);radioBeep(t+.82);
+  if(navigator.vibrate)navigator.vibrate([350,120,350]);}
+ else{radioBeep(t);if(tipo==="audio")radioBeep(t+.22);
+  if(navigator.vibrate)navigator.vibrate(120);}
+ }catch(e){}
+}
+async function showLocalNotification(titulo,corpo,tipo){
+ if(!("Notification" in window)||Notification.permission!=="granted")return false;
+ const opts={body:corpo,icon:"assets/icon-512.png",badge:"assets/icon-192.png",
+  tag:"vigilante-"+tipo,renotify:true,requireInteraction:tipo==="sos",
+  vibrate:tipo==="sos"?[500,150,500,150,800]:[350,120,350],data:{url:"./?v=1"}};
+ try{const reg=await navigator.serviceWorker.ready;await reg.showNotification(titulo,opts);return true}
+ catch(e){try{new Notification(titulo,opts);return true}catch(e2){return false}}
+}
+function notifyIncoming(tipo,titulo,corpo){
+ if(!prefAllows(tipo))return;
+ playAlertSound(tipo);
+ if(document.hidden||tipo==="sos"||tipo==="alerta")showLocalNotification(titulo,corpo,tipo);
+}
+function urlB64ToUint8(b64){const pad="=".repeat((4-b64.length%4)%4);const raw=atob((b64+pad).replace(/-/g,"+").replace(/_/g,"/"));const a=new Uint8Array(raw.length);for(let i=0;i<raw.length;i++)a[i]=raw.charCodeAt(i);return a}
+function setNotifyStatus(t){const el=$("notifyStatus");if(el)el.textContent=t}
+async function savePushOnServer(sub){
+ const j=sub.toJSON();
+ const row={endpoint:j.endpoint,p256dh:j.keys&&j.keys.p256dh,auth:j.keys&&j.keys.auth,
+  preferencia:notifyPref,apelido:myName(),canal:canal,updated_at:new Date().toISOString()};
+ store.set("pushSub",row);
+ try{
+  const r=await fetch(SB_URL+"/rest/v1/vigilante_push_subscriptions?on_conflict=endpoint",{
+   method:"POST",headers:{apikey:SB_KEY,Authorization:"Bearer "+SB_KEY,"Content-Type":"application/json",Prefer:"resolution=merge-duplicates,return=minimal"},
+   body:JSON.stringify(row)});
+  return r.ok;
+ }catch(e){return false}
+}
+async function activateNotifications(){
+ if(!("Notification" in window)){setNotifyStatus("Este navegador não mostra notificações.");return}
+ const perm=await Notification.requestPermission();
+ if(perm!=="granted"){setNotifyStatus("Permissão negada. Libera em Ajustes do site → Notificações → Permitir.");return}
+ playAlertSound("alerta");
+ if(!("serviceWorker" in navigator)||!("PushManager" in window)){
+  setNotifyStatus("✅ Avisos locais ligados. Este aparelho não aceita Web Push (iPhone: instala na tela inicial e abre pelo ícone).");return}
+ try{
+  const reg=await navigator.serviceWorker.ready;
+  let sub=await reg.pushManager.getSubscription();
+  if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:urlB64ToUint8(VAPID_PUBLIC)});
+  const saved=await savePushOnServer(sub);
+  setNotifyStatus(saved
+   ?"✅ Alertas ativados e assinatura guardada no servidor. Preferência: "+notifyPref+"."
+   :"✅ Alertas ativados neste celular (som + notificação em segundo plano). A assinatura push ficou guardada aqui; o envio com app totalmente fechado liga quando a tabela/função push do servidor for publicada (código em servidor/push.sql).");
+  showLocalNotification("🔔 Vigilante Livre","Alertas ativados! É assim que o aviso chega.","alerta");
+ }catch(e){setNotifyStatus("✅ Avisos locais ligados, mas a assinatura push falhou neste aparelho: "+e.message)}
+}
+document.querySelectorAll('input[name="notifyPref"]').forEach(r=>{
+ r.checked=r.value===notifyPref;
+ r.onchange=async()=>{notifyPref=r.value;store.set("notifyPref",notifyPref);beep(880,.08);
+  try{const reg=await navigator.serviceWorker.ready;const sub=await reg.pushManager.getSubscription();
+   if(sub)await savePushOnServer(sub);}catch(e){}
+  setNotifyStatus("Preferência salva: "+({sos:"só SOS",alertas:"SOS + alertas do posto",mensagens:"SOS + alertas + mensagens do canal",tudo:"tudo, inclui áudios"})[notifyPref]+".");};
+});
+$("btnNotify").onclick=activateNotifications;
+$("btnTestSound").onclick=()=>{playAlertSound("alerta");toast("🔊 Sirene curta + beep de rádio — esse é o som do alerta");showLocalNotification("⚠️ Teste de alerta — Vigilante Livre","Sirene curta + beep de rádio. Ouviu aí?","alerta")};
+$("btnTestSos").onclick=()=>{playAlertSound("sos");toast("🆘 Som do SOS: três sirenes fortes");showLocalNotification("🆘 Teste de SOS — Vigilante Livre","Três sirenes fortes + vibração. Esse é o som do SOS.","sos")};
+$("btnNotifyOff").onclick=async()=>{
+ try{const reg=await navigator.serviceWorker.ready;const sub=await reg.pushManager.getSubscription();
+  if(sub)await sub.unsubscribe();}catch(e){}
+ store.set("pushSub",null);setNotifyStatus("🔕 Alertas push desativados neste celular. O som dentro do app continua conforme a preferência.");};
+/* estado inicial */
+(async()=>{try{
+ if("Notification" in window&&Notification.permission==="granted"&&"serviceWorker" in navigator){
+  const reg=await navigator.serviceWorker.ready;
+  const sub=("PushManager" in window)?await reg.pushManager.getSubscription():null;
+  setNotifyStatus(sub?"✅ Alertas ativados neste celular. Preferência: "+notifyPref+". Toca em Testar som pra ouvir."
+                     :"Avisos permitidos, mas assinatura push ainda não feita. Toca em 🔔 Ativar alertas.");
+ }else if("Notification" in window&&Notification.permission==="denied")
+  setNotifyStatus("Notificações bloqueadas no navegador. Libera em Ajustes do site → Notificações → Permitir.");
+}catch(e){}})();
+/* gatilho de push no servidor ao publicar (função estrada-push, se publicada) */
+const _broadcast=broadcast;
+broadcast=function(c,event,payload){
+ const ok=_broadcast(c,event,payload);
+ try{
+  let tipo=null,titulo="",corpo="";
+  if(event==="alerta"){tipo=String(payload.det||"").includes("🆘")?"sos":"alerta";
+   titulo=tipo==="sos"?"🆘 SOS — Vigilante Livre":"⚠️ Alerta do posto";
+   corpo=((payload.tipo||"")+" "+(payload.rod||"")+" "+(payload.km||"")+" — "+(payload.det||"")).slice(0,220);}
+  else if(event==="msg"){tipo=(c==="socorro"||String(payload.body||"").startsWith("🆘"))?"sos":(payload.audio?"audio":"mensagem");
+   titulo=tipo==="sos"?"🆘 Pedido de ajuda — Vigilante Livre":"📻 "+(payload.who||"Vigilante")+" no canal "+c.toUpperCase();
+   corpo=String(payload.body||"Nova mensagem no rádio").slice(0,220);}
+  if(tipo){const mine=store.get("pushSub",null);
+   fetch(SB_URL+"/functions/v1/vigilante-push",{method:"POST",
+    headers:{apikey:SB_KEY,Authorization:"Bearer "+SB_KEY,"Content-Type":"application/json"},
+    body:JSON.stringify({tipo,titulo,corpo,canal:c,exclude_endpoint:mine&&mine.endpoint})}).catch(()=>{});}
+ }catch(e){}
+ return ok;
+};
+
+/* apresentador + efeitos + ocorrência */
+function confetti(){const cores=["#ffb020","#3b82f6","#19d3b4","#f4f7ff"];for(let i=0;i<42;i++){const d=document.createElement("div");d.className="confetti";d.style.left=Math.random()*100+"vw";d.style.background=cores[i%4];d.style.animationDelay=(Math.random()*.5)+"s";document.body.appendChild(d);setTimeout(()=>d.remove(),3200)}}
+$("btnOuvir").onclick=()=>{beep(880,.1);try{const u=new SpeechSynthesisUtterance("Vigilante Livre, o rádio aberto dos vigilantes e seguranças do Brasil. Escolha o canal, aperte para falar e bom plantão.");u.lang="pt-BR";u.rate=.95;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){toast("🛡️ Bom plantão, turma!")}};
+$("btnChrome").onclick=()=>{const u=location.href;location.href="intent://"+u.replace(/^https?:\/\//,"")+"#Intent;scheme=https;package=com.android.chrome;end"};
+let occs=store.get("occs",[]);
+function renderOccs(){$("occList").innerHTML=occs.length?occs.slice(0,10).map(o=>`<div class="alert"><span class="tag warn">${esc(o.tipo)}</span><div class="ttl" style="margin-top:7px">${esc(o.local||"Local não informado")}</div><div class="mut">${esc(o.relato)}<br>${new Date(o.ts).toLocaleString("pt-BR")} • por ${esc(o.who)}</div></div>`).join(""):`<p class="mut">Nenhuma ocorrência salva ainda.</p>`;
+ const last=occs[0];$("occWhats").href="https://wa.me/?text="+encodeURIComponent(last?("📋 Ocorrência — "+last.tipo+" | "+last.local+" | "+last.relato+" | "+new Date(last.ts).toLocaleString("pt-BR")):"📋 Ocorrência do plantão");}
+$("addOcc").onclick=()=>{const rel=$("ocRelato").value.trim();if(!rel){toast("Escreve o relato da ocorrência 📋");return}occs.unshift({tipo:$("ocTipo").value,local:$("ocLocal").value.trim(),relato:rel,who:myName(),ts:Date.now()});store.set("occs",occs);$("ocRelato").value="";renderOccs();beep(1040,.12);toast("Ocorrência salva 📋")};
+renderOccs();
+
+connectServer();
+
+renderChans();renderMsgs();renderAlerts();renderPoints();renderChecks();renderKpis();updateSos();
+</script>
+</body>
+</html>
